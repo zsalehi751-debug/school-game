@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازی راز رنگین‌کمان جمعه | پنجم ۳</title>
+<style>
+:root{--ink:#25304a;--muted:#667085;--card:#ffffff;--bg:#f4f7ff;--accent:#6c63ff;--good:#16865b;--bad:#c33d55}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(145deg,#fff5e8,#eef5ff 55%,#f7edff);color:var(--ink);min-height:100vh;padding:18px}
+.wrap{max-width:820px;margin:0 auto}
+header{text-align:center;padding:18px 12px 10px}
+h1{font-size:clamp(25px,5vw,38px);margin:8px 0;color:#4537a8}
+.sub{color:var(--muted);font-size:15px;line-height:1.9}
+.rainbow{font-size:36px;letter-spacing:4px;margin:4px}
+.panel{background:var(--card);border-radius:24px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 35px #303c6517;border:1px solid #e8eaff}
+.topline{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-bottom:12px}
+.track{height:10px;background:#edf0fb;border-radius:20px;overflow:hidden;margin:12px 0 22px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#ff8a65,#ffca5c,#5cc8a1,#6c8cff);transition:width .3s}
+.tag{display:inline-block;background:#f0edff;color:#5145b5;padding:7px 13px;border-radius:30px;font-size:13px;margin-bottom:12px}
+.question{font-size:clamp(18px,3vw,23px);line-height:1.9;margin:4px 0 18px;font-weight:bold}
+.options{display:grid;gap:11px}
+.option{width:100%;text-align:right;border:2px solid #e7eaf5;background:#fbfcff;border-radius:15px;padding:14px 16px;font:inherit;font-size:16px;line-height:1.7;color:var(--ink);cursor:pointer;transition:.15s}
+.option:hover:not(:disabled){border-color:#9c94ff;background:#f7f5ff;transform:translateY(-1px)}
+.option:disabled{cursor:default;opacity:1}
+.option.correct{border-color:#42b883;background:#eafaf2;color:#116b48}
+.option.wrong{border-color:#e47b8c;background:#fff0f2;color:#a52d43}
+.feedback{min-height:52px;margin:15px 0 4px;line-height:1.8;font-weight:bold}
+.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}
+.actions{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap}
+button.primary{border:0;background:linear-gradient(100deg,#6258df,#8977f5);color:white;padding:13px 25px;border-radius:14px;font:inherit;font-weight:bold;cursor:pointer}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{border:1px solid #e0e3f0;background:white;color:#525d78;padding:12px 18px;border-radius:14px;font:inherit;cursor:pointer}
+.note{font-size:12px;color:var(--muted);line-height:1.8;margin-top:16px}
+.hidden{display:none!important}
+.result{text-align:center;padding:10px}
+.score{font-size:54px;font-weight:bold;color:#5145b5;margin:12px}
+.result h2{color:#4537a8}
+.rainbowbar{font-size:30px;letter-spacing:3px;margin:15px 0}
+footer{text-align:center;color:#737b91;font-size:13px;padding:18px}
+@media(max-width:520px){body{padding:10px}.panel{border-radius:18px}.option{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="rainbow">🌈 ❤️ 🧡 💛 💚 💙 💜</div>
+  <h1>راز رنگین‌کمان جمعه</h1>
+  <div class="sub">بازی آموزشی درس «رنگین‌کمان جمعه»<br>هدیه‌های آسمان ـ پایه پنجم</div>
+  <div class="sub"><b>آموزگار: خانم صالحی | کلاس: پنجم ۳</b></div>
+</header>
+
+<section class="panel" id="start">
+  <h2>🎮 آماده‌ای قهرمان جمعه؟</h2>
+  <p style="line-height:2">به ۱۵ پرسش چهارگزینه‌ای و درست/نادرست پاسخ بده. هر پاسخ صحیح یک امتیاز دارد. در پایان، امتیازت و پیام ویژه‌ات را می‌بینی.</p>
+  <p class="note">موضوع‌ها: ترتیب غسل جمعه، آداب و کارهای نیک روز جمعه، و ترتیب کلی برگزاری نماز جمعه.</p>
+  <button class="primary" onclick="begin()">شروع بازی 🌈</button>
+</section>
+
+<section class="panel hidden" id="game">
+  <div class="topline"><span id="counter">پرسش ۱ از ۱۵</span><span id="score">امتیاز: ۰</span></div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <div class="tag" id="category">مرحله اول</div>
+  <div class="question" id="question"></div>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <div class="actions">
+    <span class="note" id="hint">یکی از گزینه‌ها را انتخاب کن.</span>
+    <button class="primary" id="next" onclick="nextQuestion()" disabled>پرسش بعدی ←</button>
+  </div>
+</section>
+
+<section class="panel hidden result" id="result">
+  <div class="rainbowbar">🌈 🌈 🌈</div>
+  <h2>آفرین! بازی به پایان رسید</h2>
+  <div class="score" id="finalScore">۰ از ۱۵</div>
+  <p id="message" style="line-height:2"></p>
+  <p id="stars" style="font-size:27px"></p>
+  <button class="primary" onclick="restart()">بازی دوباره 🔄</button>
+</section>
+<footer>با آرزوی جمعه‌هایی سرشار از شادی، پاکیزگی، مهربانی و عبادت 🌷</footer>
+</div>
+
+<script>
+const questions = [
+ {cat:"🌈 رنگ اول: آداب غسل جمعه",q:"ترتیب شستن بدن در غسل ترتیبی کدام است؟",opts:["ابتدا سمت راست، سپس سر و گردن و بعد سمت چپ","ابتدا سر و گردن، سپس سمت راست و بعد سمت چپ","ابتدا سمت چپ، سپس سمت راست و بعد سر و گردن","ابتدا سر و گردن، سپس سمت چپ و بعد سمت راست"],a:1,why:"در غسل ترتیبی، پس از نیت، ابتدا سر و گردن، سپس سمت راست و در پایان سمت چپ بدن شسته می‌شود."},
+ {cat:"🌈 رنگ دوم: آداب جمعه",q:"کدام گزینه از کارهای پسندیده روز جمعه است؟",opts:["دیدار خویشاوندان","نظافت و پاکیزگی","گردش و تفریح سالم با خانواده","همه موارد"],a:3,why:"جمعه فرصت خوبی برای عبادت، پاکیزگی، دیدار خویشاوندان و تفریح سالم است."},
+ {cat:"🌈 رنگ سوم: نماز جمعه",q:"پیش از نماز جمعه، امام جمعه چند خطبه می‌خواند؟",opts:["یک خطبه","دو خطبه","سه خطبه","چهار خطبه"],a:1,why:"پیش از نماز جمعه، امام جمعه دو خطبه می‌خواند."},
+ {cat:"🌈 رنگ چهارم: درست یا نادرست",q:"در غسل ترتیبی، شستن سر و گردن پیش از شستن دو طرف بدن انجام می‌شود.",opts:["درست","نادرست"],a:0,why:"ترتیب غسل ترتیبی همین است: سر و گردن، سمت راست، سمت چپ."},
+ {cat:"🌈 رنگ پنجم: آداب جمعه",q:"کدام کار نمونه‌ای از صله‌رحم است؟",opts:["دیدار پدربزرگ و مادربزرگ","تنها بازی کردن","تماشای تلویزیون","خریدن وسیله‌ای برای خود"],a:0,why:"دیدار و احوال‌پرسی از خویشاوندان نمونه‌ای از صله‌رحم است."},
+ {cat:"🌈 رنگ ششم: ترتیب غسل",q:"پس از شستن سر و گردن در غسل ترتیبی، کدام قسمت شسته می‌شود؟",opts:["سمت چپ بدن","سمت راست بدن","دست‌ها فقط","پاها فقط"],a:1,why:"پس از سر و گردن، سمت راست بدن و سپس سمت چپ شسته می‌شود."},
+ {cat:"🌈 رنگ هفتم: نماز جمعه",q:"کدام ترتیب درباره نماز جمعه درست است؟",opts:["نماز، سپس دو خطبه","دو خطبه، سپس نماز جماعت دو رکعتی","سه خطبه، سپس نماز چهار رکعتی","فقط یک خطبه و بدون نماز"],a:1,why:"ابتدا دو خطبه ایراد می‌شود و پس از آن نماز جمعه به جماعت و در دو رکعت برگزار می‌شود."},
+ {cat:"🌈 رنگ هشتم: درست یا نادرست",q:"گردش و تفریح سالم در کنار خانواده می‌تواند یکی از برنامه‌های خوب روز جمعه باشد.",opts:["درست","نادرست"],a:0,why:"تفریح سالم و بودن در کنار خانواده از برنامه‌های خوب روز جمعه است."},
+ {cat:"🌈 رنگ نهم: نماز جمعه",q:"نماز جمعه چند رکعت است؟",opts:["دو رکعت","سه رکعت","چهار رکعت","پنج رکعت"],a:0,why:"نماز جمعه دو رکعت است و به جماعت خوانده می‌شود."},
+ {cat:"🌈 رنگ دهم: آداب جمعه",q:"کدام مجموعه، رفتارهای مناسبی برای روز جمعه را نشان می‌دهد؟",opts:["بی‌نظمی و بی‌توجهی به دیگران","نظافت، کمک به دیگران و دیدار خویشاوندان","فقط خوابیدن در تمام روز","آزار دادن دیگران"],a:1,why:"پاکیزگی، مهربانی، کمک به دیگران و صله‌رحم از رفتارهای پسندیده‌اند."},
+ {cat:"🌈 رنگ یازدهم: ترتیب نماز جمعه",q:"کدام مورد پیش از شروع نماز جمعه انجام می‌شود؟",opts:["دو خطبه امام جمعه","سلام پایانی نماز","قنوت رکعت دوم","تشهد پایانی"],a:0,why:"دو خطبه پیش از نماز جمعه خوانده می‌شود."},
+ {cat:"🌈 رنگ دوازدهم: درست یا نادرست",q:"دیدار از خویشاوندان و احوال‌پرسی از بیماران، از کارهای ارزشمند است.",opts:["درست","نادرست"],a:0,why:"این کارها محبت و همدلی را بیشتر می‌کند و از رفتارهای پسندیده است."},
+ {cat:"🌈 رنگ سیزدهم: قرآن",q:"نام کدام سوره قرآن با روز جمعه ارتباط دارد؟",opts:["سوره جمعه","سوره فیل","سوره ناس","سوره کوثر"],a:0,why:"در قرآن کریم سوره‌ای به نام «جمعه» وجود دارد."},
+ {cat:"🌈 رنگ چهاردهم: برنامه‌ریزی",q:"کدام برنامه برای یک روز جمعه مناسب‌تر است؟",opts:["تمام روز بی‌برنامه ماندن","نظافت، عبادت، دیدار خانواده و تفریح سالم","فقط بازی با تلفن همراه","به تعویق انداختن همه کارها"],a:1,why:"ترکیبی از عبادت، رسیدگی به پاکیزگی، صله‌رحم و تفریح سالم برنامه‌ای خوب است."},
+ {cat:"🌈 رنگ پانزدهم: چالش پایانی",q:"اگر بخواهی سه کار خوب روز جمعه را نام ببری، کدام پاسخ مناسب‌تر است؟",opts:["دیدار خویشاوندان، نظافت و تفریح سالم","بی‌توجهی به خانواده، شلوغ‌کاری و اسراف","دعوا، بی‌نظمی و آزار دیگران","هیچ‌کدام"],a:0,why:"دیدار خویشاوندان، نظافت و تفریح سالم از نمونه‌های مناسب کارهای روز جمعه‌اند."}
+];
+let index=0, points=0, locked=false;
+const fa = n => String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+function begin(){document.getElementById('start').classList.add('hidden');document.getElementById('game').classList.remove('hidden');showQuestion();}
+function showQuestion(){
+ locked=false;
+ const q=questions[index];
+ document.getElementById('counter').textContent=`پرسش ${fa(index+1)} از ۱۵`;
+ document.getElementById('score').textContent=`امتیاز: ${fa(points)}`;
+ document.getElementById('fill').style.width=((index)/questions.length*100)+'%';
+ document.getElementById('category').textContent=q.cat;
+ document.getElementById('question').textContent=q.q;
+ document.getElementById('feedback').textContent='';
+ document.getElementById('feedback').className='feedback';
+ document.getElementById('hint').textContent='یکی از گزینه‌ها را انتخاب کن.';
+ document.getElementById('next').disabled=true;
+ document.getElementById('next').textContent=index===questions.length-1?'دیدن نتیجه 🏆':'پرسش بعدی ←';
+ const box=document.getElementById('options');box.innerHTML='';
+ q.opts.forEach((op,i)=>{const b=document.createElement('button');b.className='option';b.textContent=(i+1)+' ـ '+op;b.onclick=()=>choose(i);box.appendChild(b);});
+}
+function choose(choice){
+ if(locked)return;locked=true;
+ const q=questions[index], buttons=[...document.querySelectorAll('.option')];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('correct');if(i===choice&&choice!==q.a)b.classList.add('wrong');});
+ const fb=document.getElementById('feedback');
+ if(choice===q.a){points++;fb.textContent='آفرین! پاسخ درست است. 🌟 '+q.why;fb.classList.add('good');}
+ else{fb.textContent='اشکالی ندارد؛ پاسخ درست مشخص شده است. 💡 '+q.why;fb.classList.add('bad');}
+ document.getElementById('score').textContent=`امتیاز: ${fa(points)}`;
+ document.getElementById('fill').style.width=((index+1)/questions.length*100)+'%';
+ document.getElementById('next').disabled=false;
+ document.getElementById('hint').textContent='برای ادامه، دکمه بعدی را بزن.';
+}
+function nextQuestion(){if(!locked)return;if(index<questions.length-1){index++;showQuestion();}else finish();}
+function finish(){
+ document.getElementById('game').classList.add('hidden');document.getElementById('result').classList.remove('hidden');
+ document.getElementById('finalScore').textContent=`${fa(points)} از ۱۵`;
+ let msg=points>=13?'فوق‌العاده بود! تو قهرمان رنگین‌کمان جمعه‌ای! 🏆':points>=10?'آفرین! مطالب را خیلی خوب یاد گرفته‌ای. 🌟':points>=7?'آفرین به تلاشت! با یک مرور کوتاه بهتر هم می‌شوی. 🌷':'تلاش خوبی کردی! یک بار دیگر بازی کن تا نکته‌ها را بهتر یاد بگیری. 💪';
+ document.getElementById('message').textContent=msg;
+ document.getElementById('stars').textContent='⭐ '.repeat(points>=13?5:points>=10?4:points>=7?3:2);
+}
+function restart(){index=0;points=0;document.getElementById('result').classList.add('hidden');document.getElementById('game').classList.remove('hidden');showQuestion();}
+</script>
+</body>
+</html>
